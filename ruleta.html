@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruleta — Correcta Identificación del Paciente</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; padding: 1rem; }
+  .app { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.1); }
+  .title { font-size: 20px; font-weight: bold; color: #1A3A5C; text-align: center; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #888; text-align: center; margin-bottom: 1.5rem; }
+  .wheel-wrap { position: relative; width: 280px; height: 280px; margin: 0 auto 1.2rem; }
+  canvas#wheel { border-radius: 50%; display: block; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+  .pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 32px solid #1A3A5C; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+  .spin-btn { display: block; margin: 0 auto 1.5rem; padding: 12px 40px; font-size: 16px; font-weight: bold; background: #1A5276; color: #fff; border: none; border-radius: 30px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+  .spin-btn:hover { background: #154360; }
+  .spin-btn:active { transform: scale(0.97); }
+  .spin-btn:disabled { background: #aaa; cursor: not-allowed; transform: none; }
+  .card { background: #f9f9f9; border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; display: none; }
+  .card.visible { display: block; }
+  .nivel-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-basico { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+  .badge-intermedio { background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; }
+  .badge-experto { background: #FFEBEE; color: #B71C1C; border: 1px solid #EF9A9A; }
+  .pregunta-text { font-size: 17px; font-weight: bold; color: #1A3A5C; margin-bottom: 1rem; line-height: 1.5; }
+  .respuesta-wrap { display: none; background: #E8F4FD; border: 1.5px solid #85C1E9; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .respuesta-wrap.visible { display: block; }
+  .respuesta-label { font-size: 12px; color: #1A5276; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .respuesta-text { font-size: 15px; color: #1A3A5C; line-height: 1.6; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-revelar { padding: 10px 22px; border: 2px solid #1A5276; background: #fff; color: #1A5276; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: background 0.2s; }
+  .btn-revelar:hover { background: #EBF5FB; }
+  .btn-siguiente { padding: 10px 22px; border: 2px solid #888; background: #fff; color: #555; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; display: none; transition: background 0.2s; }
+  .btn-siguiente:hover { background: #f0f0f0; }
+  .btn-siguiente.visible { display: inline-block; }
+  .contador { text-align: center; font-size: 13px; color: #999; margin-top: 0.5rem; }
+  .agotadas { text-align: center; font-size: 15px; color: #555; padding: 1rem; background: #f0f0f0; border-radius: 8px; margin-top: 1rem; display: none; }
+  .btn-reinicio { display: none; margin: 1rem auto 0; padding: 10px 28px; background: #1A5276; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .btn-reinicio:hover { background: #154360; }
+  .logo { text-align: center; margin-bottom: 1rem; }
+  .logo-circle { display: inline-block; width: 52px; height: 52px; border-radius: 50%; background: #1A5276; color: #fff; font-size: 22px; line-height: 52px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo"><div class="logo-circle">CIP</div></div>
+  <h1 class="title">Correcta Identificación del Paciente</h1>
+  <p class="subtitle">Gira la ruleta y responde la pregunta que salga</p>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="280" height="280"></canvas>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="girar()">&#9654; Girar ruleta</button>
+
+  <div class="card" id="card">
+    <span class="nivel-badge" id="badge"></span>
+    <p class="pregunta-text" id="pregunta"></p>
+    <div class="respuesta-wrap" id="respuestaWrap">
+      <p class="respuesta-label">&#10003; Respuesta correcta</p>
+      <p class="respuesta-text" id="respuesta"></p>
+    </div>
+    <div class="btns">
+      <button class="btn-revelar" id="btnRevelar" onclick="revelar()">Ver respuesta</button>
+      <button class="btn-siguiente" id="btnSiguiente" onclick="siguiente()">Siguiente &#8594;</button>
+    </div>
+  </div>
+
+  <p class="contador" id="contador"></p>
+  <div class="agotadas" id="agotadas">&#127881; &#161;Todas las preguntas fueron respondidas!<br>Puedes reiniciar el juego para volver a jugar.</div>
+  <button class="btn-reinicio" id="btnReinicio" onclick="reiniciar()">Reiniciar juego</button>
+</div>
+
+<script>
+const PREGUNTAS = {
+  basico: [
+    { p: "¿Cuáles son los identificadores institucionales obligatorios del paciente?", r: "Nombres y apellidos completos y número de documento de identidad." },
+    { p: "¿Se puede identificar al paciente por número de turno o patología?", r: "No, está prohibido." },
+    { p: "¿En qué momento debe verificarse la identidad del paciente en consulta externa?", r: "Al inicio de cualquier atención." },
+    { p: "¿Quién es responsable de verificar la identidad del paciente?", r: "Todo colaborador que tenga contacto con el paciente." },
+    { p: "¿La verificación de identidad aplica solo para procesos asistenciales?", r: "No, aplica también para procesos administrativos." },
+    { p: "¿Qué debe hacer el paciente si detecta un error en sus datos?", r: "Solicitar la corrección inmediata con su documento de identidad." },
+    { p: "¿La educación al paciente sobre identificación es opcional?", r: "No, es obligatoria." },
+    { p: "¿Qué datos debe confirmar el paciente en la manilla o documentos?", r: "Nombres completos y número de documento." },
+    { p: "¿Qué color de manilla identifica alergias conocidas?", r: "Manilla naranja." },
+    { p: "¿Qué color de adhesivo identifica a un paciente anticoagulado?", r: "Adhesivo morado." },
+    { p: "¿La identidad del paciente debe verificarse en cada atención?", r: "Sí, en cada contacto con el paciente." }
+  ],
+  intermedio: [
+    { p: "¿En qué servicios es obligatorio el uso de manilla de identificación?", r: "Hospitalización, urgencias, cirugía o procedimientos bajo sedación, UAME y pacientes en proceso de remisión." },
+    { p: "¿Qué datos mínimos debe contener la manilla blanca?", r: "Nombres y apellidos completos, número de documento de identidad, edad y fecha de nacimiento." },
+    { p: "¿Se pueden administrar medicamentos sin manilla de identificación?", r: "No, está prohibido." },
+    { p: "¿Cuándo debe realizarse la verificación cruzada del paciente hospitalizado?", r: "Al inicio de la atención, en cambios de turno y en traslados del paciente." },
+    { p: "¿Cómo se realiza la verificación cruzada en pacientes conscientes?", r: "Comparando lo que refiere el paciente con los datos de la manilla y la historia clínica." },
+    { p: "¿Qué debe hacerse si el paciente no puede responder por su identidad?", r: "Verificar con la manilla de identificación y el identificador de cabecera." },
+    { p: "¿Qué se debe hacer si la manilla está ilegible o deteriorada?", r: "Reemplazarla inmediatamente y registrar el cambio en la historia clínica." },
+    { p: "¿Dónde está prohibido colocar la manilla de identificación?", r: "En objetos o superficies distintas al paciente como cabecera de cama, incubadora u otros elementos del entorno." },
+    { p: "¿Qué adhesivo identifica a un paciente homónimo hospitalizado?", r: "Adhesivo color gris." },
+    { p: "¿Qué se debe hacer con la manilla de identificación de otra IPS?", r: "Cortarla y reemplazarla por la manilla institucional de Colsubsidio." },
+    { p: "¿Quién debe verificar el porte de la manilla durante la hospitalización?", r: "El personal de enfermería." },
+    { p: "¿La identificación del paciente se suspende en urgencia vital?", r: "No, se adapta pero no se omite." },
+    { p: "¿Qué documento se usa si hay caída del sistema de historia clínica?", r: "La historia clínica manual, formato SA.GME.FR.01." },
+    { p: "¿Debe registrarse la colocación o cambio de la manilla?", r: "Sí, en la historia clínica indicando fecha, hora, responsable y motivo." }
+  ],
+  experto: [
+    { p: "¿Se puede realizar un procedimiento invasivo sin identificación del paciente?", r: "No, está prohibido." },
+    { p: "¿Qué información debe registrarse cuando se cambia una manilla?", r: "Fecha, hora, responsable y motivo del cambio." },
+    { p: "¿Qué identificador se utiliza para el riesgo de caídas?", r: "Adhesivos de color verde para riesgo bajo, amarillo para riesgo medio y rojo para riesgo alto." },
+    { p: "¿Cuándo debe reemplazarse la manilla amarilla pediátrica por la blanca?", r: "Cuando el menor es hospitalizado." },
+    { p: "¿Cómo se identifica a un paciente NN?", r: "Con manilla blanca marcada NN, número asignado por fecha de ingreso y número de atención del día." },
+    { p: "¿Qué validación se realiza antes del egreso del recién nacido?", r: "El guardia de seguridad verifica que los datos de la manilla del neonato correspondan con los datos de la madre o documento de identidad del recién nacido si ya fue registrado. Adicionalmente, se realiza lectura de los datos de la manilla para confirmación por parte de la puérpera, si sus condiciones clínicas lo permiten." },
+    { p: "¿Por qué la verificación cruzada es una barrera de seguridad?", r: "Porque reduce errores de identificación que pueden generar incidentes y eventos adversos." },
+    { p: "¿Qué tipo de falla ocurre cuando no se verifica la identidad del paciente?", r: "Falla por omisión." },
+    { p: "¿Cómo se relaciona la identificación con la cultura de seguridad del paciente?", r: "Es un pilar de la cultura de seguridad del paciente." },
+    { p: "¿La manilla es una barrera de seguridad por sí sola?", r: "Solo si está correctamente diligenciada y verificada." },
+    { p: "¿La identificación del paciente es responsabilidad individual o del sistema?", r: "Es una responsabilidad compartida entre colaboradores, pacientes y la institución." },
+    { p: "¿Cuál es el objetivo final de estas buenas prácticas?", r: "Disminuir incidentes y eventos adversos prevenibles relacionados con fallas en la correcta identificación del paciente." }
+  ]
+};
+
+const NIVELES = [
+  { key: 'basico', label: 'Básico', color: '#2E7D32', texto: '#fff' },
+  { key: 'intermedio', label: 'Intermedio', color: '#E65100', texto: '#fff' },
+  { key: 'experto', label: 'Experto', color: '#B71C1C', texto: '#fff' }
+];
+
+let usadas = { basico: [], intermedio: [], experto: [] };
+let girando = false;
+let anguloActual = 0;
+let nivelActual = null;
+
+function dibujarRuleta(angulo) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 140, cy = 140, r = 132;
+  ctx.clearRect(0, 0, 280, 280);
+  const seg = (2 * Math.PI) / 3;
+  NIVELES.forEach((n, i) => {
+    const start = angulo + i * seg;
+    const end = start + seg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = n.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + seg / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText(n.label, r - 16, 6);
+    ctx.restore();
+  });
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#ccc';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+dibujarRuleta(0);
+
+function girar() {
+  const totalUsadas = usadas.basico.length + usadas.intermedio.length + usadas.experto.length;
+  const totalPreguntas = PREGUNTAS.basico.length + PREGUNTAS.intermedio.length + PREGUNTAS.experto.length;
+  if (totalUsadas >= totalPreguntas) {
+    document.getElementById('agotadas').style.display = 'block';
+    document.getElementById('btnReinicio').style.display = 'block';
+    return;
+  }
+  if (girando) return;
+  girando = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('card').classList.remove('visible');
+  document.getElementById('respuestaWrap').classList.remove('visible');
+  document.getElementById('btnSiguiente').classList.remove('visible');
+
+  const vueltas = 5 + Math.random() * 4;
+  const extra = Math.random() * 2 * Math.PI;
+  const totalRad = vueltas * 2 * Math.PI + extra;
+  const duracion = 3500;
+  const inicio = performance.now();
+  const anguloInicio = anguloActual;
+
+  function animar(ahora) {
+    const t = Math.min((ahora - inicio) / duracion, 1);
+    const ease = 1 - Math.pow(1 - t, 4);
+    anguloActual = anguloInicio + totalRad * ease;
+    dibujarRuleta(anguloActual);
+    if (t < 1) {
+      requestAnimationFrame(animar);
+    } else {
+      girando = false;
+      determinarNivel();
+    }
+  }
+  requestAnimationFrame(animar);
+}
+
+function determinarNivel() {
+  const seg = (2 * Math.PI) / 3;
+  const norm = (((-anguloActual) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const idx = Math.floor(norm / seg) % 3;
+  nivelActual = NIVELES[idx].key;
+
+  if (usadas[nivelActual].length >= PREGUNTAS[nivelActual].length) {
+    const otros = NIVELES.map(n => n.key).filter(k => usadas[k].length < PREGUNTAS[k].length);
+    if (otros.length === 0) {
+      document.getElementById('agotadas').style.display = 'block';
+      document.getElementById('btnReinicio').style.display = 'block';
+      return;
+    }
+    nivelActual = otros[Math.floor(Math.random() * otros.length)];
+  }
+  mostrarPregunta();
+}
+
+function mostrarPregunta() {
+  const pool = PREGUNTAS[nivelActual].filter((_, i) => !usadas[nivelActual].includes(i));
+  const idx = Math.floor(Math.random() * pool.length);
+  const realIdx = PREGUNTAS[nivelActual].indexOf(pool[idx]);
+  usadas[nivelActual].push(realIdx);
+
+  const nivel = NIVELES.find(n => n.key === nivelActual);
+  const badge = document.getElementById('badge');
+  badge.textContent = nivel.label;
+  badge.className = 'nivel-badge badge-' + nivelActual;
+
+  document.getElementById('pregunta').textContent = pool[idx].p;
+  document.getElementById('respuesta').textContent = pool[idx].r;
+  document.getElementById('respuestaWrap').classList.remove('visible');
+  document.getElementById('btnRevelar').style.display = 'inline-block';
+  document.getElementById('btnSiguiente').classList.remove('visible');
+  document.getElementById('card').classList.add('visible');
+
+  const total = PREGUNTAS.basico.length + PREGUNTAS.intermedio.length + PREGUNTAS.experto.length;
+  const usadasTotal = usadas.basico.length + usadas.intermedio.length + usadas.experto.length;
+  document.getElementById('contador').textContent = 'Pregunta ' + usadasTotal + ' de ' + total;
+}
+
+function revelar() {
+  document.getElementById('respuestaWrap').classList.add('visible');
+  document.getElementById('btnRevelar').style.display = 'none';
+  document.getElementById('btnSiguiente').classList.add('visible');
+}
+
+function siguiente() {
+  document.getElementById('spinBtn').disabled = false;
+  document.getElementById('card').classList.remove('visible');
+  document.getElementById('respuestaWrap').classList.remove('visible');
+  document.getElementById('btnSiguiente').classList.remove('visible');
+}
+
+function reiniciar() {
+  usadas = { basico: [], intermedio: [], experto: [] };
+  document.getElementById('agotadas').style.display = 'none';
+  document.getElementById('btnReinicio').style.display = 'none';
+  document.getElementById('card').classList.remove('visible');
+  document.getElementById('contador').textContent = '';
+  document.getElementById('spinBtn').disabled = false;
+}
+</script>
+</body>
+</html>
