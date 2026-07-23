@@ -7,39 +7,39 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; padding: 1rem; }
-  .app { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.1); }
-  .title { font-size: 20px; font-weight: bold; color: #1A3A5C; text-align: center; margin-bottom: 4px; }
-  .subtitle { font-size: 13px; color: #888; text-align: center; margin-bottom: 1.5rem; }
-  .wheel-wrap { position: relative; width: 280px; height: 280px; margin: 0 auto 1.2rem; }
-  canvas#wheel { border-radius: 50%; display: block; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
-  .pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 32px solid #1A3A5C; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
-  .spin-btn { display: block; margin: 0 auto 1.5rem; padding: 12px 40px; font-size: 16px; font-weight: bold; background: #1A5276; color: #fff; border: none; border-radius: 30px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+  .app { max-width: 780px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.1); }
+  .title { font-size: 24px; font-weight: bold; color: #1A3A5C; text-align: center; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #888; text-align: center; margin-bottom: 1.5rem; }
+  .wheel-wrap { position: relative; width: 460px; height: 460px; margin: 0 auto 1.4rem; }
+  canvas#wheel { border-radius: 50%; display: block; box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+  .pointer { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent; border-top: 44px solid #1A3A5C; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.35)); }
+  .spin-btn { display: block; margin: 0 auto 1.5rem; padding: 14px 50px; font-size: 18px; font-weight: bold; background: #1A5276; color: #fff; border: none; border-radius: 30px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
   .spin-btn:hover { background: #154360; }
   .spin-btn:active { transform: scale(0.97); }
   .spin-btn:disabled { background: #aaa; cursor: not-allowed; transform: none; }
-  .card { background: #f9f9f9; border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; display: none; }
+  .card { background: #f9f9f9; border: 1.5px solid #e0e0e0; border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; display: none; }
   .card.visible { display: block; }
-  .nivel-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nivel-badge { display: inline-block; padding: 5px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
   .badge-basico { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
   .badge-intermedio { background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; }
   .badge-experto { background: #FFEBEE; color: #B71C1C; border: 1px solid #EF9A9A; }
-  .pregunta-text { font-size: 17px; font-weight: bold; color: #1A3A5C; margin-bottom: 1rem; line-height: 1.5; }
+  .pregunta-text { font-size: 19px; font-weight: bold; color: #1A3A5C; margin-bottom: 1rem; line-height: 1.5; }
   .respuesta-wrap { display: none; background: #E8F4FD; border: 1.5px solid #85C1E9; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
   .respuesta-wrap.visible { display: block; }
   .respuesta-label { font-size: 12px; color: #1A5276; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .respuesta-text { font-size: 15px; color: #1A3A5C; line-height: 1.6; }
+  .respuesta-text { font-size: 16px; color: #1A3A5C; line-height: 1.6; }
   .btns { display: flex; gap: 10px; flex-wrap: wrap; }
-  .btn-revelar { padding: 10px 22px; border: 2px solid #1A5276; background: #fff; color: #1A5276; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: background 0.2s; }
+  .btn-revelar { padding: 11px 26px; border: 2px solid #1A5276; background: #fff; color: #1A5276; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; transition: background 0.2s; }
   .btn-revelar:hover { background: #EBF5FB; }
-  .btn-siguiente { padding: 10px 22px; border: 2px solid #888; background: #fff; color: #555; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; display: none; transition: background 0.2s; }
+  .btn-siguiente { padding: 11px 26px; border: 2px solid #888; background: #fff; color: #555; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; display: none; transition: background 0.2s; }
   .btn-siguiente:hover { background: #f0f0f0; }
   .btn-siguiente.visible { display: inline-block; }
-  .contador { text-align: center; font-size: 13px; color: #999; margin-top: 0.5rem; }
-  .agotadas { text-align: center; font-size: 15px; color: #555; padding: 1rem; background: #f0f0f0; border-radius: 8px; margin-top: 1rem; display: none; }
+  .contador { text-align: center; font-size: 14px; color: #999; margin-top: 0.5rem; }
+  .agotadas { text-align: center; font-size: 16px; color: #555; padding: 1rem; background: #f0f0f0; border-radius: 8px; margin-top: 1rem; display: none; }
   .btn-reinicio { display: none; margin: 1rem auto 0; padding: 10px 28px; background: #1A5276; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
   .btn-reinicio:hover { background: #154360; }
   .logo { text-align: center; margin-bottom: 1rem; }
-  .logo-circle { display: inline-block; width: 52px; height: 52px; border-radius: 50%; background: #1A5276; color: #fff; font-size: 22px; line-height: 52px; font-weight: bold; }
+  .logo-circle { display: inline-block; width: 60px; height: 60px; border-radius: 50%; background: #1A5276; color: #fff; font-size: 24px; line-height: 60px; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -50,7 +50,7 @@
 
   <div class="wheel-wrap">
     <div class="pointer"></div>
-    <canvas id="wheel" width="280" height="280"></canvas>
+    <canvas id="wheel" width="460" height="460"></canvas>
   </div>
 
   <button class="spin-btn" id="spinBtn" onclick="girar()">&#9654; Girar ruleta</button>
@@ -76,47 +76,40 @@
 <script>
 const PREGUNTAS = {
   basico: [
-    { p: "¿Cuáles son los identificadores institucionales obligatorios del paciente?", r: "Nombres y apellidos completos y número de documento de identidad." },
-    { p: "¿Se puede identificar al paciente por número de turno o patología?", r: "No, está prohibido." },
-    { p: "¿En qué momento debe verificarse la identidad del paciente en consulta externa?", r: "Al inicio de cualquier atención." },
-    { p: "¿Quién es responsable de verificar la identidad del paciente?", r: "Todo colaborador que tenga contacto con el paciente." },
-    { p: "¿La verificación de identidad aplica solo para procesos asistenciales?", r: "No, aplica también para procesos administrativos." },
-    { p: "¿Qué debe hacer el paciente si detecta un error en sus datos?", r: "Solicitar la corrección inmediata con su documento de identidad." },
-    { p: "¿La educación al paciente sobre identificación es opcional?", r: "No, es obligatoria." },
-    { p: "¿Qué datos debe confirmar el paciente en la manilla o documentos?", r: "Nombres completos y número de documento." },
-    { p: "¿Qué color de manilla identifica alergias conocidas?", r: "Manilla naranja." },
-    { p: "¿Qué color de adhesivo identifica a un paciente anticoagulado?", r: "Adhesivo morado." },
+    { p: "¿Cuáles son los identificadores institucionales del paciente?", r: "Nombres y apellidos completos y número de documento de identidad." },
+    { p: "¿Se puede identificar al paciente por número de turno, patología, cama y/o habitación? Si o no", r: "No, está prohibido." },
+    { p: "¿En qué momento debe verificarse la identidad del paciente en consulta externa?", r: "Al inicio de cualquier atención en consulta externa, incluido línea de frente donde es necesario que se actualicen los datos en caso de ser necesario." },
+    { p: "¿Quién es responsable de corroborar la identidad del paciente?", r: "Todo colaborador que tenga contacto con el paciente y que vaya a generar cualquier tipo de atención." },
+    { p: "¿La verificación de la identidad del paciente aplica solo para los procesos asistenciales?", r: "No, aplica también para procesos administrativos." },
+    { p: "¿Qué debe hacer el paciente si detecta un error en sus datos personales?", r: "Solicitar la corrección inmediata con su documento de identidad en atención al usuario de cada sede, ya sea ambulatoria u hospitalaria." },
+    { p: "¿La educación que se brinda al paciente sobre la importancia de la correcta identificación es opcional?", r: "No. La buena práctica indica que el paciente debe estar involucrado en su identificación y por eso la educación al paciente es una actividad que se debe realizar siempre." },
+    { p: "¿Qué color de manilla identifica al paciente con alergias conocidas?", r: "Naranja." },
+    { p: "¿Qué color de adhesivo identifica a un paciente anticoagulado?", r: "Morado." },
     { p: "¿La identidad del paciente debe verificarse en cada atención?", r: "Sí, en cada contacto con el paciente." }
   ],
   intermedio: [
-    { p: "¿En qué servicios es obligatorio el uso de manilla de identificación?", r: "Hospitalización, urgencias, cirugía o procedimientos bajo sedación, UAME y pacientes en proceso de remisión." },
-    { p: "¿Qué datos mínimos debe contener la manilla blanca?", r: "Nombres y apellidos completos, número de documento de identidad, edad y fecha de nacimiento." },
+    { p: "¿En qué servicios es obligatorio el uso de manilla de identificación?", r: "Red Hospitalaria y centros médicos con servicio de urgencias, salas de cirugía o realización de procedimientos bajo sedación, UAME y pacientes en proceso de remisión." },
     { p: "¿Se pueden administrar medicamentos sin manilla de identificación?", r: "No, está prohibido." },
     { p: "¿Cuándo debe realizarse la verificación cruzada del paciente hospitalizado?", r: "Al inicio de la atención, en cambios de turno y en traslados del paciente." },
-    { p: "¿Cómo se realiza la verificación cruzada en pacientes conscientes?", r: "Comparando lo que refiere el paciente con los datos de la manilla y la historia clínica." },
-    { p: "¿Qué debe hacerse si el paciente no puede responder por su identidad?", r: "Verificar con la manilla de identificación y el identificador de cabecera." },
+    { p: "¿Cómo se realiza la verificación cruzada en pacientes conscientes?", r: "Comparando lo que refiere el paciente con los datos de la manilla, historia clínica y/o identificador de cabecera." },
     { p: "¿Qué se debe hacer si la manilla está ilegible o deteriorada?", r: "Reemplazarla inmediatamente y registrar el cambio en la historia clínica." },
-    { p: "¿Dónde está prohibido colocar la manilla de identificación?", r: "En objetos o superficies distintas al paciente como cabecera de cama, incubadora u otros elementos del entorno." },
-    { p: "¿Qué adhesivo identifica a un paciente homónimo hospitalizado?", r: "Adhesivo color gris." },
-    { p: "¿Qué se debe hacer con la manilla de identificación de otra IPS?", r: "Cortarla y reemplazarla por la manilla institucional de Colsubsidio." },
+    { p: "¿Qué adhesivo identifica a un paciente homónimo?", r: "Adhesivo color gris." },
+    { p: "¿Qué se debe hacer con la manilla de identificación del paciente de otra IPS?", r: "Cortarla y reemplazarla por la manilla institucional de Colsubsidio." },
     { p: "¿Quién debe verificar el porte de la manilla durante la hospitalización?", r: "El personal de enfermería." },
-    { p: "¿La identificación del paciente se suspende en urgencia vital?", r: "No, se adapta pero no se omite." },
-    { p: "¿Qué documento se usa si hay caída del sistema de historia clínica?", r: "La historia clínica manual, formato SA.GME.FR.01." },
-    { p: "¿Debe registrarse la colocación o cambio de la manilla?", r: "Sí, en la historia clínica indicando fecha, hora, responsable y motivo." }
+    { p: "¿La identificación del paciente se suspende en urgencia vital?", r: "No, se adapta, pero no se omite. Siempre se debe establecer algún tipo de identificación." },
+    { p: "¿Qué documento se usa si hay caída del sistema para diligenciar la historia clínica?", r: "La IPS cuenta con un formato manual para el diligenciamiento de la historia clínica." },
+    { p: "¿Debe registrarse en la historia clínica la colocación o el cambio de la manilla de identificación?", r: "Sí, en la historia clínica indicando fecha, hora, responsable y motivo." }
   ],
   experto: [
     { p: "¿Se puede realizar un procedimiento invasivo sin identificación del paciente?", r: "No, está prohibido." },
-    { p: "¿Qué información debe registrarse cuando se cambia una manilla?", r: "Fecha, hora, responsable y motivo del cambio." },
-    { p: "¿Qué identificador se utiliza para el riesgo de caídas?", r: "Adhesivos de color verde para riesgo bajo, amarillo para riesgo medio y rojo para riesgo alto." },
-    { p: "¿Cuándo debe reemplazarse la manilla amarilla pediátrica por la blanca?", r: "Cuando el menor es hospitalizado." },
+    { p: "¿Qué identificador de riesgo se utiliza en la IPS para señalar el riesgo de caída de los pacientes?", r: "Adhesivos de color verde para riesgo bajo, amarillo para riesgo medio y rojo para riesgo alto." },
+    { p: "¿Qué color de manilla debe portar todo paciente menor de 14 años que ingrese a cualquiera de las clínicas de la IPS?", r: "Todo paciente menor de 14 años que ingrese a cualquiera de las clínicas de la IPS debe portar una manilla de color amarillo." },
+    { p: "¿Cuándo debe reemplazarse la manilla amarilla pediátrica por la manilla blanca?", r: "Cuando el menor es hospitalizado." },
     { p: "¿Cómo se identifica a un paciente NN?", r: "Con manilla blanca marcada NN, número asignado por fecha de ingreso y número de atención del día." },
-    { p: "¿Qué validación se realiza antes del egreso del recién nacido?", r: "El guardia de seguridad verifica que los datos de la manilla del neonato correspondan con los datos de la madre o documento de identidad del recién nacido si ya fue registrado. Adicionalmente, se realiza lectura de los datos de la manilla para confirmación por parte de la puérpera, si sus condiciones clínicas lo permiten." },
-    { p: "¿Por qué la verificación cruzada es una barrera de seguridad?", r: "Porque reduce errores de identificación que pueden generar incidentes y eventos adversos." },
-    { p: "¿Qué tipo de falla ocurre cuando no se verifica la identidad del paciente?", r: "Falla por omisión." },
-    { p: "¿Cómo se relaciona la identificación con la cultura de seguridad del paciente?", r: "Es un pilar de la cultura de seguridad del paciente." },
-    { p: "¿La manilla es una barrera de seguridad por sí sola?", r: "Solo si está correctamente diligenciada y verificada." },
-    { p: "¿La identificación del paciente es responsabilidad individual o del sistema?", r: "Es una responsabilidad compartida entre colaboradores, pacientes y la institución." },
-    { p: "¿Cuál es el objetivo final de estas buenas prácticas?", r: "Disminuir incidentes y eventos adversos prevenibles relacionados con fallas en la correcta identificación del paciente." }
+    { p: "¿Cómo se clasifica la falla que ocurre cuando el personal de salud no verifica la identidad del paciente antes de realizar un procedimiento o administrar un medicamento?", r: "Se clasifica como una falla activa por omisión, ya que no se realiza una acción obligatoria del proceso: verificar la identidad del paciente antes de la atención." },
+    { p: "¿La manilla de identificación es una barrera de seguridad por sí sola?", r: "No. La manilla es una barrera de seguridad únicamente cuando está correctamente diligenciada, colocada en el paciente y se utiliza de forma adecuada. Además, debe verificarse activamente con al menos dos identificadores antes de cualquier procedimiento, administración de medicamentos, toma de muestras, transfusiones o cualquier otra intervención." },
+    { p: "¿La identificación correcta del paciente es una responsabilidad individual o una responsabilidad compartida dentro de la IPS?", r: "Es responsabilidad de toda la IPS, los colaboradores, el paciente y sus familiares o cuidadores, quienes deben cumplir su papel para garantizar una identificación segura." },
+    { p: "¿Cuál es el objetivo final de esta buena práctica?", r: "Disminuir incidentes y eventos adversos prevenibles relacionados con fallas en la correcta identificación del paciente." }
   ]
 };
 
@@ -130,36 +123,36 @@ let usadas = { basico: [], intermedio: [], experto: [] };
 let girando = false;
 let anguloActual = 0;
 let nivelActual = null;
+const CX = 230, CY = 230, R = 218;
 
 function dibujarRuleta(angulo) {
   const canvas = document.getElementById('wheel');
   const ctx = canvas.getContext('2d');
-  const cx = 140, cy = 140, r = 132;
-  ctx.clearRect(0, 0, 280, 280);
+  ctx.clearRect(0, 0, 460, 460);
   const seg = (2 * Math.PI) / 3;
   NIVELES.forEach((n, i) => {
     const start = angulo + i * seg;
     const end = start + seg;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, start, end);
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, start, end);
     ctx.closePath();
     ctx.fillStyle = n.color;
     ctx.fill();
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.stroke();
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(CX, CY);
     ctx.rotate(start + seg / 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 16px Arial';
-    ctx.fillText(n.label, r - 16, 6);
+    ctx.font = 'bold 22px Arial';
+    ctx.fillText(n.label, R - 22, 8);
     ctx.restore();
   });
   ctx.beginPath();
-  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.arc(CX, CY, 32, 0, 2 * Math.PI);
   ctx.fillStyle = '#fff';
   ctx.fill();
   ctx.strokeStyle = '#ccc';
